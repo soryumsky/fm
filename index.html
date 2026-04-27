@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0a0e1a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>Kick Off — League Simulator</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ==================== SCREENS ==================== -->
+
+  <!-- START MENU -->
+  <div id="screen-start" class="screen active">
+    <div class="start-bg">
+      <div class="start-orb orb1"></div>
+      <div class="start-orb orb2"></div>
+      <div class="start-orb orb3"></div>
+    </div>
+    <div class="start-content">
+      <div class="logo-wrap">
+        <div class="logo-icon">⚽</div>
+        <h1 class="logo-title">KICK OFF</h1>
+        <p class="logo-sub">League Simulator</p>
+      </div>
+      <div class="start-btns">
+        <button class="btn-primary" id="btn-new-game">
+          <span class="btn-icon">🏆</span> New League
+        </button>
+        <button class="btn-secondary" id="btn-load-game" style="display:none">
+          <span class="btn-icon">📂</span> Continue
+        </button>
+        <button class="btn-ghost" id="btn-history" style="display:none">
+          <span class="btn-icon">📜</span> Season History
+        </button>
+      </div>
+      <p class="start-version">v1.0 · Pure JS · No libraries</p>
+    </div>
+  </div>
+
+  <!-- CLUB CREATION SCREEN -->
+  <div id="screen-setup" class="screen">
+    <div class="setup-header">
+      <button class="back-btn" id="setup-back">←</button>
+      <h2>Create League</h2>
+      <div class="setup-step-badge" id="setup-step-label">Setup</div>
+    </div>
+
+    <!-- Step 1: League Config -->
+    <div id="setup-league" class="setup-panel active">
+      <div class="setup-hero">
+        <div class="setup-hero-icon">🏟️</div>
+        <h3>League Details</h3>
+        <p>Set up your competition</p>
+      </div>
+      <div class="form-group">
+        <label>League Name</label>
+        <input type="text" id="league-name-input" placeholder="Premier League..." maxlength="30" />
+      </div>
+      <div class="form-group">
+        <label>Number of Clubs <span class="hint">(2–10)</span></label>
+        <div class="num-picker">
+          <button class="num-btn" id="clubs-minus">−</button>
+          <span id="clubs-count">4</span>
+          <button class="num-btn" id="clubs-plus">+</button>
+        </div>
+      </div>
+      <button class="btn-primary full" id="btn-start-clubs">Next: Add Clubs →</button>
+    </div>
+
+    <!-- Step 2: Club List -->
+    <div id="setup-clubs" class="setup-panel">
+      <div class="clubs-progress">
+        <div class="progress-bar-wrap">
+          <div class="progress-bar" id="clubs-progress-bar"></div>
+        </div>
+        <span id="clubs-progress-label">0 / 4 clubs added</span>
+      </div>
+      <div id="clubs-created-list" class="clubs-created-list"></div>
+      <button class="btn-accent full" id="btn-add-club">+ Add Club</button>
+      <button class="btn-primary full" id="btn-finish-setup" disabled>Generate Fixtures →</button>
+    </div>
+  </div>
+
+  <!-- MAIN GAME SCREEN -->
+  <div id="screen-game" class="screen">
+    <div class="game-header">
+      <div class="game-header-left">
+        <div class="season-badge" id="game-season-badge">Season 1</div>
+        <div class="league-name-display" id="game-league-name">My League</div>
+      </div>
+      <div class="game-header-right">
+        <button class="icon-btn" id="btn-save-game" title="Save">💾</button>
+        <button class="icon-btn" id="btn-reset-game" title="Reset">🔄</button>
+      </div>
+    </div>
+
+    <!-- Tab Content -->
+    <div class="tab-content-wrap">
+      <div id="tab-matches" class="tab-panel active"></div>
+      <div id="tab-standings" class="tab-panel"></div>
+      <div id="tab-scorers" class="tab-panel"></div>
+      <div id="tab-assists" class="tab-panel"></div>
+    </div>
+
+    <!-- Bottom Nav -->
+    <nav class="bottom-nav">
+      <button class="nav-btn active" data-tab="matches">
+        <span class="nav-icon">📅</span>
+        <span class="nav-label">Fixtures</span>
+      </button>
+      <button class="nav-btn" data-tab="standings">
+        <span class="nav-icon">📊</span>
+        <span class="nav-label">Table</span>
+      </button>
+      <button class="nav-btn" data-tab="scorers">
+        <span class="nav-icon">⚽</span>
+        <span class="nav-label">Scorers</span>
+      </button>
+      <button class="nav-btn" data-tab="assists">
+        <span class="nav-icon">🎯</span>
+        <span class="nav-label">Assists</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- ==================== MODALS ==================== -->
+
+  <!-- Add Club Modal -->
+  <div id="modal-add-club" class="modal-overlay" hidden>
+    <div class="modal-sheet">
+      <div class="modal-drag-handle"></div>
+      <h3 class="modal-title">New Club</h3>
+      <div class="form-group">
+        <label>Club Name</label>
+        <input type="text" id="club-name-input" placeholder="FC United..." maxlength="25" />
+      </div>
+      <div class="form-group">
+        <label>Club Color</label>
+        <div class="color-picker-row" id="color-picker-row"></div>
+      </div>
+      <div class="form-group">
+        <label>Club Badge</label>
+        <div class="badge-picker-row" id="badge-picker-row"></div>
+      </div>
+      <div class="form-group">
+        <label>Players <span class="hint">(max 5)</span></label>
+        <div id="players-list" class="players-list"></div>
+        <button class="btn-ghost small" id="btn-add-player">+ Add Player</button>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-ghost" id="btn-cancel-club">Cancel</button>
+        <button class="btn-primary" id="btn-save-club">Save Club</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Match Simulation Modal -->
+  <div id="modal-match" class="modal-overlay" hidden>
+    <div class="modal-sheet match-modal-sheet">
+      <div class="modal-drag-handle"></div>
+      <div class="match-modal-header">
+        <div class="match-modal-mw" id="match-modal-mw">Matchweek 1</div>
+      </div>
+      <div class="match-scoreboard" id="match-scoreboard">
+        <div class="match-team home">
+          <div class="match-badge" id="modal-home-badge"></div>
+          <div class="match-team-name" id="modal-home-name"></div>
+        </div>
+        <div class="match-score-center">
+          <div class="score-display" id="modal-score">? – ?</div>
+          <div class="score-status" id="modal-status">Tap to simulate</div>
+        </div>
+        <div class="match-team away">
+          <div class="match-badge" id="modal-away-badge"></div>
+          <div class="match-team-name" id="modal-away-name"></div>
+        </div>
+      </div>
+      <div id="match-events-wrap" class="match-events-wrap" hidden>
+        <div id="match-events-home" class="match-events-side home-side"></div>
+        <div class="match-events-divider"></div>
+        <div id="match-events-away" class="match-events-side away-side"></div>
+      </div>
+      <div class="modal-actions" id="match-modal-actions">
+        <button class="btn-ghost" id="btn-cancel-match">Cancel</button>
+        <button class="btn-primary" id="btn-simulate-match">⚡ Simulate</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Season Complete Modal -->
+  <div id="modal-season" class="modal-overlay" hidden>
+    <div class="modal-sheet season-modal">
+      <div class="trophy-anim" id="trophy-anim">🏆</div>
+      <h2 class="season-modal-title">Season Complete!</h2>
+      <div class="season-modal-season" id="season-modal-num"></div>
+      <div class="champion-card" id="champion-card"></div>
+      <div class="awards-section">
+        <div class="award-card" id="award-golden-boot"></div>
+        <div class="award-card" id="award-top-assist"></div>
+      </div>
+      <button class="btn-primary full" id="btn-next-season">🚀 Next Season</button>
+      <button class="btn-ghost full" id="btn-view-history-from-modal">📜 View History</button>
+    </div>
+  </div>
+
+  <!-- History Modal -->
+  <div id="modal-history" class="modal-overlay" hidden>
+    <div class="modal-sheet">
+      <div class="modal-drag-handle"></div>
+      <h3 class="modal-title">Season History</h3>
+      <div id="history-list" class="history-list"></div>
+      <button class="btn-ghost full" id="btn-close-history">Close</button>
+    </div>
+  </div>
+
+  <!-- Generic Confirm Modal -->
+  <div id="modal-confirm" class="modal-overlay" hidden>
+    <div class="modal-sheet confirm-sheet">
+      <div class="confirm-icon" id="confirm-icon">⚠️</div>
+      <h3 class="modal-title" id="confirm-title">Are you sure?</h3>
+      <p class="confirm-msg" id="confirm-msg"></p>
+      <div class="modal-actions">
+        <button class="btn-ghost" id="btn-confirm-cancel">Cancel</button>
+        <button class="btn-danger" id="btn-confirm-ok">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast" hidden></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
